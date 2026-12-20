@@ -1,0 +1,102 @@
+CREATE DATABASE LibraryDB;
+
+
+USE LibraryDB;
+
+
+CREATE TABLE Users (
+    UserID INT PRIMARY KEY IDENTITY(1,1),--(IDENTITY)Auto create id,start from 1 and increases by 1--
+    FullName VARCHAR(50),
+    Username VARCHAR(50) UNIQUE,--unique is (constraint),his chick if again same username--
+    PasswordHash VARCHAR(255),
+	Role VARCHAR(30),
+    IsActive BIT--true(1) or false(0)--
+);
+
+
+
+CREATE TABLE Categories (
+    CategoryID INT PRIMARY KEY IDENTITY(1,1),
+    CategoryName VARCHAR(100) UNIQUE
+);
+
+
+
+CREATE TABLE Authors (
+    AuthorID INT PRIMARY KEY IDENTITY(1,1),
+    FullName VARCHAR(100)
+);
+
+
+
+CREATE TABLE Members (
+    MemberID INT PRIMARY KEY IDENTITY(1,1),
+    UserID INT UNIQUE,--unique is (constraint),his chick if again same userid--
+    FullName VARCHAR(100),
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+    Address VARCHAR(200),
+    MembershipType VARCHAR(50),
+    ExpiryDate DATE,
+    Status VARCHAR(30),--that is chick if the members is(Active or Expired)--
+
+    FOREIGN KEY (UserID) REFERENCES Users(UserID)
+);
+
+
+
+CREATE TABLE Books (
+    BookID INT PRIMARY KEY IDENTITY(1,1),
+    ISBN VARCHAR(20) UNIQUE,
+    Title VARCHAR(200),
+    AuthorID INT,
+    CategoryID INT,
+    Publisher VARCHAR(100),
+    PublishYear INT,
+
+    FOREIGN KEY (AuthorID) REFERENCES Authors(AuthorID),
+    FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
+);
+
+
+
+CREATE TABLE BookCopies (
+    CopyID INT PRIMARY KEY IDENTITY(1,1),
+    BookID INT,
+    CopyCode VARCHAR(50) UNIQUE,
+    Status VARCHAR(30),--that is chick if the bookcopies is(Available or Borrowed)--
+
+    FOREIGN KEY (BookID) REFERENCES Books(BookID)
+);
+
+
+CREATE TABLE Reservations (
+    ReservationID INT PRIMARY KEY IDENTITY(1,1),
+    MemberID INT,
+    BookID INT,
+    CopyID INT NULL,
+    ReservationDate DATE,
+    Status VARCHAR(30),--that is chick if the Reservation is(Pending or Confirmed)--
+
+    FOREIGN KEY (MemberID) REFERENCES Members(MemberID),
+    FOREIGN KEY (BookID) REFERENCES Books(BookID),
+    FOREIGN KEY (CopyID) REFERENCES BookCopies(CopyID)
+);
+
+
+
+CREATE TABLE Loans (
+    LoanID INT PRIMARY KEY IDENTITY(1,1),
+    CopyID INT,
+    MemberID INT,
+    IssuedBy INT,
+    IssueDate DATE,
+    DueDate DATE,
+    ReturnDate DATE NULL,
+    RenewCount INT,
+    Status VARCHAR(30),--that is chick if the Loans is(Borrowed or Returned)--
+
+    FOREIGN KEY (CopyID) REFERENCES BookCopies(CopyID),
+    FOREIGN KEY (MemberID) REFERENCES Members(MemberID),
+    FOREIGN KEY (IssuedBy) REFERENCES Users(UserID)
+);
